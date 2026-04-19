@@ -1,0 +1,114 @@
+spring:
+  application:
+    name: java-ai-agent
+  
+  # 数据库配置
+  datasource:
+    dynamic:
+      enabled: true
+      primary: master
+      strict: false
+      datasource:
+        master:
+          url: jdbc:mysql://localhost:3306/aiagent?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+          username: root
+          password: asdlkj4658
+          driver-class-name: com.mysql.cj.jdbc.Driver
+        slave:
+          url: jdbc:mysql://localhost:3306/aiagent?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+          username: root
+          password: asdlkj4658
+          driver-class-name: com.mysql.cj.jdbc.Driver
+      mp-compatibility: false
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: update  # 开发环境自动创建表，生产环境建议用 validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:  # 如果有密码请设置
+      database: 0
+      timeout: 5000ms
+  
+  # Elasticsearch 配置
+  elasticsearch:
+    uris: http://localhost:9200
+  
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000  # 缓存过期时间 1 小时
+
+# 大模型配置（支持多模型）
+# current-model 可选值：spark, openai, deepseek, zhipu
+ai:
+  current-model: spark  # 默认使用星火大模型
+  
+  # OpenAI 配置
+  openai:
+    api-key: "你的 OpenAI API Key"
+    base-url: "https://api.openai.com/v1"
+    model: "gpt-3.5-turbo"
+    temperature: 0.7
+    max-tokens: 4096
+  
+  # 星火大模型配置
+  spark:
+    api-secret: "jaBpypKmHavkOpobuoAT:TMNNOyyoiiFmnNcUNEcZ"
+    base-url: "https://spark-api-open.xf-yun.com/x2/"
+    model: "spark-x"
+    temperature: 0.7
+    max-tokens: 4096
+  
+  # DeepSeek 配置
+  deepseek:
+    api-key: "你的 DeepSeek API Key"
+    base-url: "https://api.deepseek.com/v1"
+    model: "deepseek-chat"
+    temperature: 0.7
+    max-tokens: 4096
+  
+  # 智谱 AI 配置
+  zhipu:
+    api-key: "你的智谱 API Key"
+    base-url: "https://open.bigmodel.cn/api/paas/v4"
+    model: "glm-4"
+    temperature: 0.7
+    max-tokens: 4096
+
+# 服务器配置
+server:
+  port: 8080
+
+# JWT 配置
+jwt:
+  secret: "JavaAIAgentSecretKey2024VeryLongSecretKeyForHS256"
+  expiration: 86400000  # 24 小时（毫秒）
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
